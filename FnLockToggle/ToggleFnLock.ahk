@@ -24,10 +24,39 @@ A_TrayMenu.Add()
 A_TrayMenu.Add("Reload Script`tCtrl+Alt+R", (*) => Reload())
 A_TrayMenu.Add("Exit", (*) => ExitApp())
 
-; Update Tray Icon on startup
+; Listen for Windows Explorer TaskbarCreated broadcast (fires when Explorer loads/restarts)
+global msgTaskbarCreated := DllCall("RegisterWindowMessage", "Str", "TaskbarCreated", "UInt")
+if (msgTaskbarCreated) {
+    OnMessage(msgTaskbarCreated, OnTaskbarCreated)
+}
+
+OnTaskbarCreated(wParam, lParam, msg, hwnd) {
+    SetTimer(ForceReaddTrayIcon, -200)
+    SetTimer(ForceReaddTrayIcon, -2000)
+    return 0
+}
+
+; Timers to initialize icon, force icon re-addition, and run periodic self-healing heartbeat
 UpdateTrayIcon(fnLockEnabled)
-SetTimer(RefreshTrayIcon, -2000)
-SetTimer(RefreshTrayIcon, -6000)
+SetTimer(ForceReaddTrayIcon, -2000)
+SetTimer(ForceReaddTrayIcon, -6000)
+SetTimer(HeartbeatTrayCheck, 30000) ; Self-healing heartbeat every 30 seconds
+
+ForceReaddTrayIcon() {
+    try {
+        A_IconHidden := true
+        Sleep(50)
+        A_IconHidden := false
+        RefreshTrayIcon()
+    }
+}
+
+HeartbeatTrayCheck() {
+    try {
+        A_IconHidden := false
+        RefreshTrayIcon()
+    }
+}
 
 RefreshTrayIcon() {
     global fnLockEnabled

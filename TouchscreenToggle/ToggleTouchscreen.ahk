@@ -35,17 +35,46 @@ A_TrayMenu.Add()
 A_TrayMenu.Add("Reload Script`tCtrl+Alt+R", (*) => Reload())
 A_TrayMenu.Add("Exit", (*) => ExitApp())
 
-; Pre-cache Touchscreen Instance ID & update Tray Icon
+; Listen for Windows Explorer TaskbarCreated broadcast (fires when Explorer loads/restarts)
+global msgTaskbarCreated := DllCall("RegisterWindowMessage", "Str", "TaskbarCreated", "UInt")
+if (msgTaskbarCreated) {
+    OnMessage(msgTaskbarCreated, OnTaskbarCreated)
+}
+
+OnTaskbarCreated(wParam, lParam, msg, hwnd) {
+    SetTimer(ForceReaddTrayIcon, -200)
+    SetTimer(ForceReaddTrayIcon, -2000)
+    return 0
+}
+
+; Timers to initialize cache, force icon re-addition, and run periodic self-healing heartbeat
 SetTimer(InitDeviceCache, -10)
-SetTimer(RefreshTrayIcon, -2000)
-SetTimer(RefreshTrayIcon, -6000)
+SetTimer(ForceReaddTrayIcon, -2000)
+SetTimer(ForceReaddTrayIcon, -6000)
+SetTimer(HeartbeatTrayCheck, 30000) ; Self-healing heartbeat every 30 seconds
 
 InitDeviceCache() {
     global touchInstanceId
     detectedId := GetTouchscreenInstanceId()
     if (detectedId != "")
         touchInstanceId := detectedId
-    RefreshTrayIcon()
+    ForceReaddTrayIcon()
+}
+
+ForceReaddTrayIcon() {
+    try {
+        A_IconHidden := true
+        Sleep(50)
+        A_IconHidden := false
+        RefreshTrayIcon()
+    }
+}
+
+HeartbeatTrayCheck() {
+    try {
+        A_IconHidden := false
+        RefreshTrayIcon()
+    }
 }
 
 RefreshTrayIcon() {
