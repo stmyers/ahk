@@ -25,3 +25,12 @@ An ultra-fast, silent script to toggle your Windows touchscreen ON and OFF with 
 - **Hotkey**: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>
 - **Features**: Fast `< 50ms` execution via `pnputil.exe`, zero console window flashing, includes UAC-free Task Scheduler auto-start on boot.
 - [View Touchscreen Toggle Documentation](TouchscreenToggle/README.md)
+
+---
+
+### 🖱️ [Middle-Click Window Drag](MiddleClickWindowDrag/)
+Hold and drag the middle mouse button anywhere over a window to move it (Hammerspoon-style), while preserving normal middle clicks for closing tabs and opening links.
+
+- **Trigger**: Hold + drag <kbd>Middle Mouse Button</kbd>
+- **Features**: Configurable drag threshold (`DragThreshold`), maximized-window protection, per-app exclusion list (`IgnoredProcesses`).
+- [View Middle-Click Window Drag Documentation](MiddleClickWindowDrag/README.md)
